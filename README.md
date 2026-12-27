@@ -2,6 +2,10 @@
 
 Web Speech API destekli, dışarıdan liste içe aktarılabilen phrasal verb dinleme ve tekrar aracı.
 
+## Topics
+
+phrasal, verbs, pharasal verbs, player, yökdil, yds, excel, xlsx, html5, github-pages
+
 ## Özellikler
 - Hazır phrasal verb + Türkçe anlam listesi
 - Ayarlanabilir bekleme süresi (varsayılan 15 sn), hız ve dil modu
