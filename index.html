@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="tr" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phrasal Verbs Seslendirme & Dinleme Aracı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for table */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.8); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans min-h-screen transition-colors duration-200">
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Wrapper -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-md shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Phrasal Verbs Seslendirme &amp; Dinleme Aracı
+          </h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            Web Speech API ile ayarlanabilir bekleme süreli sesli çalışma ve MP3 betik üretici
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-end sm:self-auto">
+        <span id="total-count-badge" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60">
+          0 ifade
+        </span>
+        <button id="theme-toggle" type="button" title="Tema Değiştir" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-9H21M3 12H2m15.364-6.364l-.707.707M7.05 16.95l-.707.707m12.728 0l-.707-.707M7.05 7.05l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"/>
+          </svg>
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Column: Player & Settings -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Now Playing Card -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+          <div class="bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 p-6 text-white relative">
+            <div class="flex items-center justify-between text-xs font-medium text-indigo-100 mb-3">
+              <span id="status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-emerald-300" id="status-dot"></span>
+                <span id="status-text">Hazır</span>
+              </span>
+              <span id="index-indicator">1 / 0</span>
+            </div>
+
+            <div class="min-h-[116px] flex flex-col justify-center items-center text-center py-2">
+              <div id="current-en" class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                look up to
+              </div>
+              <div id="current-tr" class="text-base sm:text-lg text-indigo-100 mt-2 font-medium">
+                örnek almak, saygı duymak
+              </div>
+            </div>
+
+            <!-- Live Countdown Area -->
+            <div class="mt-4 bg-white/10 backdrop-blur-sm rounded-xl p-3 flex items-center justify-between">
+              <div class="flex items-center gap-2 text-xs font-medium text-indigo-100">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span id="countdown-label">Bekleme Sayacı</span>
+              </div>
+              <div id="countdown-display" class="text-xl font-bold tabular-nums">15.0 sn</div>
+            </div>
+
+            <!-- Progress Bar (Gap / Overall) -->
+            <div class="mt-4 space-y-1.5">
+              <div class="flex justify-between text-[11px] text-indigo-100/90">
+                <span>Genel İlerleme</span>
+                <span id="overall-percent">0%</span>
+              </div>
+              <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden">
+                <div id="overall-progress" class="h-full bg-white rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-center gap-3">
+              <button id="btn-prev" type="button" title="Önceki" class="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
+                </svg>
+              </button>
+
+              <button id="btn-play-pause" type="button" class="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md shadow-indigo-500/20 transition active:scale-95">
+                <svg id="icon-play" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                </svg>
+                <span id="play-pause-text">Başlat</span>
+              </button>
+
+              <button id="btn-stop" type="button" title="Durdur ve Başa Sar" class="p-3 rounded-xl bg-slate-100 hover:bg-rose-100 dark:bg-slate-800 dark:hover:bg-rose-950/60 text-slate-700 hover:text-rose-600 dark:text-slate-200 dark:hover:text-rose-400 transition active:scale-95">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <rect x="6" y="6" width="12" height="12" rx="2"/>
+                </svg>
+              </button>
+
+              <button id="btn-next" type="button" title="Sonraki" class="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Quick Gap Progress Bar -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span>Boşluk Süresi İlerlemesi</span>
+                <span id="gap-progress-text">0%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="gap-progress-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-100" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Card -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 p-5 space-y-5">
+          <h2 class="text-base font-bold flex items-center gap-2">
+            <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+            </svg>
+            Seslendirme Ayarları
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Silence Gap -->
+            <div>
+              <label for="gap-seconds" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Bekleme Süresi (saniye)
+              </label>
+              <input id="gap-seconds" type="number" min="0" max="120" step="1" value="7"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <!-- Read Mode -->
+            <div>
+              <label for="read-mode" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Okuma Modu
+              </label>
+              <select id="read-mode"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="en">Yalnızca İngilizce</option>
+                <option value="en-tr" selected>İngilizce + Türkçe</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Speech Rate -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="speech-rate" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Konuşma Hızı
+              </label>
+              <span id="speech-rate-val" class="text-xs font-bold text-indigo-600 dark:text-indigo-400">1.0x</span>
+            </div>
+            <input id="speech-rate" type="range" min="0.5" max="1.6" step="0.05" value="1.0"
+              class="w-full accent-indigo-600 cursor-pointer" />
+          </div>
+
+          <!-- Voice selectors -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="voice-en" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                İngilizce Ses
+              </label>
+              <select id="voice-en"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </select>
+            </div>
+            <div>
+              <label for="voice-tr" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Türkçe Ses
+              </label>
+              <select id="voice-tr"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </select>
+            </div>
+          </div>
+
+          <!-- Toggles -->
+          <div class="flex flex-wrap items-center gap-4 pt-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+              <input id="loop-toggle" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4" />
+              Sürekli Tekrar (Döngü)
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+              <input id="shuffle-toggle" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4" />
+              Karışık Sıra
+            </label>
+          </div>
+        </section>
+
+        <!-- Export / Python MP3 Card -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 p-5 space-y-3">
+          <h2 class="text-base font-bold flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            Dışa Aktar &amp; MP3 Betiği
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Mevcut listeyi JSON/CSV olarak indirebilir veya bilgisayarında doğrudan MP3 üreten hazır Python (edge-tts + ffmpeg) betiğini alabilirsin.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <button id="btn-export-json" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+              JSON İndir
+            </button>
+            <button id="btn-export-csv" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+              CSV İndir
+            </button>
+            <button id="btn-export-py" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              Python MP3 Betiği
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: List Management & Editable Table -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- External List Import / Add Panel -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h2 class="text-base font-bold flex items-center gap-2">
+              <svg class="w-5 h-5 text-violet-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+              </svg>
+              Dışarıdan Liste Ekle / Güncelle
+            </h2>
+            <div class="flex gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-medium">
+              <button type="button" data-tab="paste" class="tab-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300">Metin Yapıştır</button>
+              <button type="button" data-tab="file" class="tab-btn px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300">Dosya Yükle</button>
+              <button type="button" data-tab="single" class="tab-btn px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300">Tek Tek Ekle</button>
+            </div>
+          </div>
+
+          <!-- Tab: Paste Text -->
+          <div id="tab-paste" class="tab-panel space-y-3">
+            <textarea id="paste-input" rows="4"
+              placeholder="Her satıra bir çift yazın (Tab, virgül veya noktalı virgül ile ayırın):&#10;give up; vazgeçmek, bırakmak&#10;look after, bakmak, ilgilenmek&#10;run out of&#9;tükenmek"
+              class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-paste-append" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+                Mevcut Listeye Ekle
+              </button>
+              <button id="btn-paste-replace" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white transition">
+                Mevcut Listeyi Değiştir
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab: File Upload -->
+          <div id="tab-file" class="tab-panel hidden space-y-3">
+            <div class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-6 text-center bg-slate-50/70 dark:bg-slate-800/40">
+              <input id="file-input" type="file" accept=".json,.csv,.txt" class="hidden" />
+              <label for="file-input" class="cursor-pointer flex flex-col items-center gap-2">
+                <svg class="w-8 h-8 text-indigo-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                </svg>
+                <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">JSON, CSV veya TXT dosyası seçin</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">Örnek: <code>[{"en": "look up", "tr": "aramak"}]</code> veya <code>look up;aramak</code></span>
+              </label>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="import-mode" value="append" checked class="text-indigo-600 focus:ring-indigo-500" />
+                Mevcut listeye ekle
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="import-mode" value="replace" class="text-indigo-600 focus:ring-indigo-500" />
+                Mevcut listeyi değiştir
+              </label>
+            </div>
+          </div>
+
+          <!-- Tab: Single Add -->
+          <div id="tab-single" class="tab-panel hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="single-en" type="text" placeholder="İngilizce ifade (örn: break down)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input id="single-tr" type="text" placeholder="Türkçe anlamı (örn: bozulmak)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <button id="btn-single-add" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              Listeye Ekle
+            </button>
+          </div>
+        </section>
+
+        <!-- Searchable & Editable Table Card -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-sm">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+              </svg>
+              <input id="search-input" type="text" placeholder="İngilizce veya Türkçe ara..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-restore-default" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+                Varsayılan Liste
+              </button>
+              <button id="btn-clear-list" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 dark:text-rose-400 transition">
+                Listeyi Temizle
+              </button>
+            </div>
+          </div>
+
+          <div class="max-h-[540px] overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-slate-50 dark:bg-slate-800/95 backdrop-blur-sm z-10 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                <tr>
+                  <th class="py-3 px-4 w-12">#</th>
+                  <th class="py-3 px-3">Phrasal Verb</th>
+                  <th class="py-3 px-3">Türkçe Anlamı</th>
+                  <th class="py-3 px-4 text-right w-28">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="items-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Pre-loaded Phrasal Verbs list from previous turn
+    const DEFAULT_ITEMS = [
+      { en: "look up to", tr: "örnek almak, saygı duymak" },
+      { en: "give in", tr: "pes etmek, boyun eğmek" },
+      { en: "show up", tr: "gelmek, ortaya çıkmak" },
+      { en: "get away with", tr: "cezasız yanına kâr kalmak" },
+      { en: "stand for", tr: "anlamına gelmek, simgelemek" },
+      { en: "look out", tr: "dikkat etmek" },
+      { en: "watch out", tr: "dikkatli olmak" },
+      { en: "stand out", tr: "göze çarpmak, öne çıkmak" },
+      { en: "look forward to", tr: "dört gözle beklemek" },
+      { en: "grow up", tr: "büyümek" },
+      { en: "make up", tr: "barışmak" },
+      { en: "calm down", tr: "sakinleşmek" },
+      { en: "cheer up", tr: "neşelenmek, neşelendirmek" },
+      { en: "work out", tr: "hesaplamak, çözmek" },
+      { en: "call off", tr: "iptal etmek" },
+      { en: "bring about", tr: "neden olmak, yol açmak" },
+      { en: "turn into", tr: "dönüşmek" },
+      { en: "go over", tr: "gözden geçirmek" },
+      { en: "fill in", tr: "doldurmak (form)" },
+      { en: "mix up", tr: "karıştırmak" },
+      { en: "think over", tr: "iyice düşünmek" },
+      { en: "carry on", tr: "devam etmek" },
+      { en: "keep on", tr: "devam etmek (bir şeyi yapmaya)" },
+      { en: "go on", tr: "devam etmek; olmak" },
+      { en: "rule out", tr: "olasılık dışı bırakmak" },
+      { en: "slow down", tr: "yavaşlamak, yavaşlatmak" },
+      { en: "turn down", tr: "sesi, ısıyı kısmak" },
+      { en: "hold up", tr: "geç kalmak" },
+      { en: "put off", tr: "ertelemek" },
+      { en: "look at", tr: "bakmak" },
+      { en: "let down", tr: "hayal kırıklığına uğratmak" },
+      { en: "find out", tr: "öğrenmek, ortaya çıkarmak" },
+      { en: "carry out", tr: "gerçekleştirmek, yürütmek" },
+      { en: "go ahead", tr: "devam etmek, buyurun" },
+      { en: "hurry up", tr: "acele etmek" },
+      { en: "point out", tr: "dikkat çekmek, belirtmek" },
+      { en: "hang up", tr: "telefonu kapatmak" },
+      { en: "break up", tr: "ayrılmak (ilişki)" },
+      { en: "turn out", tr: "sonunda ortaya çıkmak, olmak" },
+      { en: "lay off", tr: "işten çıkarmak" },
+      { en: "come in", tr: "içeri girmek" },
+      { en: "get on", tr: "bitirmek" },
+      { en: "get in", tr: "arabaya binmek" },
+      { en: "run away", tr: "kaçmak" },
+      { en: "work out", tr: "spor yapmak" },
+      { en: "go through", tr: "yaşamak, atlatmak (zor bir şeyi)" },
+      { en: "blow up", tr: "patlamak, havaya uçurmak" },
+      { en: "go off", tr: "patlamak, çalmak (alarm)" },
+      { en: "pass out", tr: "bayılmak" },
+      { en: "fit in", tr: "uyum sağlamak" },
+      { en: "look down on", tr: "küçümsemek" },
+      { en: "end up", tr: "sonunda (bir yere, duruma) varmak" },
+      { en: "come across", tr: "rastlamak" },
+      { en: "get up", tr: "kalkmak (yataktan)" },
+      { en: "hand in", tr: "teslim etmek" },
+      { en: "see off", tr: "uğurlamak" },
+      { en: "deal with", tr: "ilgilenmek, başa çıkmak" },
+      { en: "get along", tr: "iyi geçinmek" },
+      { en: "run out of", tr: "bir şey bitmek, tükenmek" },
+      { en: "turn up", tr: "sesi, ısıyı açmak" },
+      { en: "make up", tr: "uydurmak" },
+      { en: "look into", tr: "incelemek, araştırmak" },
+      { en: "get off", tr: "inmek" },
+      { en: "get out of", tr: "arabadan, bir yerden inmek, çıkmak" },
+      { en: "drop out", tr: "okulu, yarışı bırakmak" },
+      { en: "check out", tr: "çıkış yapmak (otel)" },
+      { en: "go out", tr: "dışarı çıkmak" },
+      { en: "take off", tr: "havalanmak (uçak)" },
+      { en: "move out", tr: "taşınmak (evden çıkmak)" },
+      { en: "log in", tr: "oturum açmak" },
+      { en: "log out", tr: "oturum kapatmak" },
+      { en: "take care of", tr: "ilgilenmek, bakmak" },
+      { en: "take after", tr: "aile büyüğüne benzemek" },
+      { en: "wear out", tr: "yıpratmak, çok yanmak" },
+      { en: "run into", tr: "tesadüfen karşılaşmak" },
+      { en: "pick up", tr: "birini almak, toplamak" },
+      { en: "bring up", tr: "bir konuyu açmak" },
+      { en: "keep up with", tr: "ayak uydurmak, yetişmek" },
+      { en: "leave out", tr: "dışarıda bırakmak, atlamak" },
+      { en: "wake up", tr: "uymak" },
+      { en: "put on", tr: "giymek" },
+      { en: "try on", tr: "denemek (giysi)" },
+      { en: "put away", tr: "kaldırmak, yerine koymak" },
+      { en: "bring up", tr: "yetiştirmek (çocuk)" },
+      { en: "catch up", tr: "yetişmek, arayı kapatmak" },
+      { en: "get over", tr: "atlatmak, iyileşmek" },
+      { en: "cut down on", tr: "azaltmak" },
+      { en: "turn down", tr: "reddetmek" },
+      { en: "check in", tr: "giriş yapmak (otel, havalimanı)" },
+      { en: "count on", tr: "güvenmek, bel bağlamak" },
+      { en: "take off", tr: "çıkarmak (giysi)" },
+      { en: "get back", tr: "geri dönmek" },
+      { en: "come back", tr: "geri gelmek" },
+      { en: "call back", tr: "geri aramak" },
+      { en: "pay back", tr: "borcu geri ödemek" },
+      { en: "give back", tr: "geri vermek" },
+      { en: "take back", tr: "geri götürmek, sözünü geri almak" },
+      { en: "go back", tr: "geri dönmek" },
+      { en: "stand up", tr: "ayağa kalkmak" },
+      { en: "pass away", tr: "vedalaşmak" },
+      { en: "set up", tr: "kızmak" },
+      { en: "look up", tr: "sözlükte, internette bakmak" },
+      { en: "make out", tr: "seçebilmek, anlayabilmek" },
+      { en: "sort out", tr: "halletmek, düzene sokmak" },
+      { en: "tell off", tr: "azarlamak" },
+      { en: "hang out", tr: "sosyalleşmek, vakit geçirmek" },
+      { en: "set off", tr: "yola çıkmak" },
+      { en: "take up", tr: "bir hobiye başlamak" },
+      { en: "move in", tr: "taşınmak (yeni eve)" },
+      { en: "kick off", tr: "başlamak (maç, etkinlik)" },
+      { en: "turn off", tr: "kapatmak (cihaz, ışık)" },
+      { en: "fall out", tr: "küsmek, bozuşmak" },
+      { en: "give up", tr: "vazgeçmek, bırakmak" },
+      { en: "break down", tr: "bozulmak" },
+      { en: "sit down", tr: "oturmak" },
+      { en: "look after", tr: "bakmak, ilgilenmek" },
+      { en: "take over", tr: "devralmak, kontrolü ele almak" },
+      { en: "drop off", tr: "birini bir yere bırakmak" },
+      { en: "come up with", tr: "fikir bulmak, ortaya atmak" },
+      { en: "get rid of", tr: "kurtulmak" },
+      { en: "throw away", tr: "atmak (çöpü)" },
+      { en: "put up with", tr: "katlanmak, tahammül etmek" },
+      { en: "look for", tr: "aramak" },
+      { en: "show off", tr: "hava atmak, gösteriş yapmak" },
+      { en: "turn on", tr: "açmak (cihaz, ışık)" },
+      { en: "take in", tr: "kavramak, algılamak" },
+      { en: "get across", tr: "bir fikri, anlamı yakalamak" },
+      { en: "figure out", tr: "çözmek, anlamak" },
+      { en: "come on", tr: "hadi, haydi" },
+      { en: "hold on", tr: "beklemek (kısa süre)" },
+      { en: "write down", tr: "not almak, yazmak" }
+    ];
+
+    // State
+    let items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+    let currentIndex = 0;
+    let isPlaying = false;
+    let isPaused = false;
+    let inGap = false;
+    let countdownTimer = null;
+    let gapRemainingMs = 10000;
+    let gapTotalMs = 10000;
+    let voices = [];
+    let sessionId = 0;
+
+    // Elements
+    const el = (id) => document.getElementById(id);
+    const currentEn = el("current-en");
+    const currentTr = el("current-tr");
+    const indexIndicator = el("index-indicator");
+    const totalCountBadge = el("total-count-badge");
+    const statusText = el("status-text");
+    const statusDot = el("status-dot");
+    const countdownDisplay = el("countdown-display");
+    const countdownLabel = el("countdown-label");
+    const overallProgress = el("overall-progress");
+    const overallPercent = el("overall-percent");
+    const gapProgressBar = el("gap-progress-bar");
+    const gapProgressText = el("gap-progress-text");
+    const iconPlay = el("icon-play");
+    const iconPause = el("icon-pause");
+    const playPauseText = el("play-pause-text");
+    const gapSecondsInput = el("gap-seconds");
+    const readModeSelect = el("read-mode");
+    const speechRateInput = el("speech-rate");
+    const speechRateVal = el("speech-rate-val");
+    const voiceEnSelect = el("voice-en");
+    const voiceTrSelect = el("voice-tr");
+    const loopToggle = el("loop-toggle");
+    const shuffleToggle = el("shuffle-toggle");
+    const searchInput = el("search-input");
+    const itemsTbody = el("items-tbody");
+
+    // Toast notification helper
+    function showToast(message, type = "info") {
+      const container = el("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        info: "bg-slate-900 text-white dark:bg-white dark:text-slate-900",
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        warning: "bg-amber-500 text-white"
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Load Web Speech API Voices
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      voices = window.speechSynthesis.getVoices();
+      voiceEnSelect.innerHTML = "";
+      voiceTrSelect.innerHTML = "";
+
+      const enVoices = voices.filter(v => v.lang.toLowerCase().startsWith("en"));
+      const trVoices = voices.filter(v => v.lang.toLowerCase().startsWith("tr"));
+
+      const fillSelect = (selectEl, list, fallbackAll) => {
+        const src = list.length > 0 ? list : fallbackAll;
+        if (src.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "Varsayılan sistem sesi";
+          selectEl.appendChild(opt);
+          return;
+        }
+        src.forEach((v) => {
+          const opt = document.createElement("option");
+          opt.value = v.name;
+          opt.textContent = `${v.name} (${v.lang})`;
+          selectEl.appendChild(opt);
+        });
+      };
+
+      fillSelect(voiceEnSelect, enVoices, voices);
+      fillSelect(voiceTrSelect, trVoices, voices);
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    // Theme toggle
+    el("theme-toggle").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+      localStorage.setItem("pv_theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+    });
+    if (localStorage.getItem("pv_theme") === "dark") {
+      document.documentElement.classList.add("dark");
+    }
+
+    // Update UI Display
+    function updateDisplay() {
+      const total = items.length;
+      totalCountBadge.textContent = `${total} ifade`;
+
+      if (total === 0) {
+        currentEn.textContent = "Liste Boş";
+        currentTr.textContent = "Dışarıdan liste ekleyin veya varsayılanı yükleyin.";
+        indexIndicator.textContent = "0 / 0";
+        overallProgress.style.width = "0%";
+        overallPercent.textContent = "0%";
+        return;
+      }
+
+      if (currentIndex >= total) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = total - 1;
+
+      const item = items[currentIndex];
+      currentEn.textContent = item.en;
+      currentTr.textContent = item.tr || "—";
+      indexIndicator.textContent = `${currentIndex + 1} / ${total}`;
+
+      const pct = Math.round(((currentIndex + 1) / total) * 100);
+      overallProgress.style.width = `${pct}%`;
+      overallPercent.textContent = `${pct}%`;
+
+      if (!inGap) {
+        const g = parseFloat(gapSecondsInput.value) || 0;
+        countdownDisplay.textContent = `${g.toFixed(1)} sn`;
+      }
+    }
+
+    function setStatus(text, dotColorClass) {
+      statusText.textContent = text;
+      statusDot.className = `w-2 h-2 rounded-full ${dotColorClass}`;
+    }
+
+    function updatePlayButton() {
+      if (isPlaying && !isPaused) {
+        iconPlay.classList.add("hidden");
+        iconPause.classList.remove("hidden");
+        playPauseText.textContent = "Duraklat";
+      } else {
+        iconPlay.classList.remove("hidden");
+        iconPause.classList.add("hidden");
+        playPauseText.textContent = isPaused ? "Devam Et" : "Başlat";
+      }
+    }
+
+    // Render Editable Table
+    function renderTable() {
+      const q = searchInput.value.trim().toLowerCase();
+      itemsTbody.innerHTML = "";
+
+      items.forEach((item, idx) => {
+        if (q && !item.en.toLowerCase().includes(q) && !item.tr.toLowerCase().includes(q)) return;
+
+        const tr = document.createElement("tr");
+        const isCurrent = idx === currentIndex;
+        tr.className = isCurrent
+          ? "bg-indigo-50/80 dark:bg-indigo-950/40"
+          : "hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors";
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 text-xs font-semibold text-slate-400 tabular-nums">${idx + 1}</td>
+          <td class="py-2.5 px-3">
+            <input type="text" value="${escapeHtml(item.en)}" data-idx="${idx}" data-field="en"
+              class="w-full bg-transparent font-semibold text-slate-900 dark:text-white focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:ring-1 focus:ring-indigo-500 rounded px-1.5 py-0.5 text-sm" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="text" value="${escapeHtml(item.tr)}" data-idx="${idx}" data-field="tr"
+              class="w-full bg-transparent text-slate-600 dark:text-slate-300 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:ring-1 focus:ring-indigo-500 rounded px-1.5 py-0.5 text-sm" />
+          </td>
+          <td class="py-2.5 px-4 text-right whitespace-nowrap">
+            <button type="button" data-play="${idx}" title="Buradan Başlat" class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-100 dark:text-indigo-400 dark:hover:bg-indigo-950/70 transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button type="button" data-del="${idx}" title="Sil" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition ml-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </button>
+          </td>
+        `;
+        itemsTbody.appendChild(tr);
+      });
+
+      // Attach inline edit listeners
+      itemsTbody.querySelectorAll("input[data-field]").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const i = Number(e.target.dataset.idx);
+          const f = e.target.dataset.field;
+          items[i][f] = e.target.value.trim();
+          if (i === currentIndex) updateDisplay();
+        });
+      });
+
+      // Attach play row listeners
+      itemsTbody.querySelectorAll("button[data-play]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const i = Number(e.currentTarget.dataset.play);
+          jumpToAndPlay(i);
+        });
+      });
+
+      // Attach delete row listeners
+      itemsTbody.querySelectorAll("button[data-del]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const i = Number(e.currentTarget.dataset.del);
+          items.splice(i, 1);
+          if (currentIndex >= items.length) currentIndex = Math.max(0, items.length - 1);
+          updateDisplay();
+          renderTable();
+          showToast("İfade silindi", "info");
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Speech helper returning a Promise
+    function speakText(text, langCode, voiceName, mySession) {
+      return new Promise((resolve) => {
+        if (!text || !("speechSynthesis" in window)) {
+          resolve();
+          return;
+        }
+        if (mySession !== sessionId) {
+          resolve();
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = langCode;
+        utter.rate = parseFloat(speechRateInput.value) || 1.0;
+
+        if (voiceName) {
+          const chosen = voices.find(v => v.name === voiceName);
+          if (chosen) utter.voice = chosen;
+        }
+
+        utter.onend = () => resolve();
+        utter.onerror = () => resolve();
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    function clearGapTimer() {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      inGap = false;
+    }
+
+    function runGapCountdown(seconds, mySession) {
+      return new Promise((resolve) => {
+        if (seconds <= 0) {
+          gapProgressBar.style.width = "100%";
+          gapProgressText.textContent = "100%";
+          resolve();
+          return;
+        }
+        inGap = true;
+        gapTotalMs = seconds * 1000;
+        gapRemainingMs = gapTotalMs;
+        countdownLabel.textContent = "Sonraki İfade İçin Bekleniyor";
+        setStatus("Bekleniyor", "bg-amber-300");
+
+        countdownTimer = setInterval(() => {
+          if (mySession !== sessionId) {
+            clearGapTimer();
+            resolve();
+            return;
+          }
+          if (isPaused) return;
+
+          gapRemainingMs = Math.max(0, gapRemainingMs - 100);
+          countdownDisplay.textContent = `${(gapRemainingMs / 1000).toFixed(1)} sn`;
+          const pct = Math.min(100, Math.round(((gapTotalMs - gapRemainingMs) / gapTotalMs) * 100));
+          gapProgressBar.style.width = `${pct}%`;
+          gapProgressText.textContent = `${pct}%`;
+
+          if (gapRemainingMs <= 0) {
+            clearGapTimer();
+            resolve();
+          }
+        }, 100);
+      });
+    }
+
+    async function playbackLoop(mySession) {
+      while (isPlaying && mySession === sessionId) {
+        if (items.length === 0) {
+          stopPlayback();
+          showToast("Liste boş!", "warning");
+          return;
+        }
+
+        if (isPaused) {
+          await new Promise(r => setTimeout(r, 120));
+          continue;
+        }
+
+        updateDisplay();
+        renderTable();
+        gapProgressBar.style.width = "0%";
+        gapProgressText.textContent = "0%";
+        countdownLabel.textContent = "Okunuyor...";
+        setStatus("Okunuyor", "bg-emerald-300 animate-pulse");
+
+        const item = items[currentIndex];
+        await speakText(item.en, "en-US", voiceEnSelect.value, mySession);
+        if (mySession !== sessionId || !isPlaying) break;
+
+        if (readModeSelect.value === "en-tr" && item.tr) {
+          await speakText(item.tr, "tr-TR", voiceTrSelect.value, mySession);
+          if (mySession !== sessionId || !isPlaying) break;
+        }
+
+        const gapSec = Math.max(0, parseFloat(gapSecondsInput.value) || 0);
+        await runGapCountdown(gapSec, mySession);
+        if (mySession !== sessionId || !isPlaying) break;
+
+        // Move to next item
+        if (shuffleToggle.checked && items.length > 1) {
+          let nextIdx = currentIndex;
+          while (nextIdx === currentIndex) {
+            nextIdx = Math.floor(Math.random() * items.length);
+          }
+          currentIndex = nextIdx;
+        } else {
+          if (currentIndex + 1 < items.length) {
+            currentIndex++;
+          } else if (loopToggle.checked) {
+            currentIndex = 0;
+          } else {
+            stopPlayback();
+            setStatus("Tamamlandı", "bg-sky-300");
+            showToast("Tüm liste tamamlandı!", "success");
+            return;
+          }
+        }
+      }
+    }
+
+    function startPlayback() {
+      if (items.length === 0) {
+        showToast("Önce listeye ifade ekleyin", "warning");
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        showToast("Tarayıcınız Web Speech API desteklemiyor", "error");
+        return;
+      }
+      sessionId++;
+      clearGapTimer();
+      window.speechSynthesis.cancel();
+      isPlaying = true;
+      isPaused = false;
+      updatePlayButton();
+      playbackLoop(sessionId);
+    }
+
+    function togglePlayPause() {
+      if (!isPlaying) {
+        startPlayback();
+      } else if (isPaused) {
+        isPaused = false;
+        window.speechSynthesis.resume();
+        setStatus(inGap ? "Bekleniyor" : "Okunuyor", inGap ? "bg-amber-300" : "bg-emerald-300 animate-pulse");
+        updatePlayButton();
+      } else {
+        isPaused = true;
+        window.speechSynthesis.pause();
+        setStatus("Duraklatıldı", "bg-slate-300");
+        updatePlayButton();
+      }
+    }
+
+    function stopPlayback() {
+      sessionId++;
+      isPlaying = false;
+      isPaused = false;
+      clearGapTimer();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      setStatus("Hazır", "bg-emerald-300");
+      countdownLabel.textContent = "Bekleme Sayacı";
+      gapProgressBar.style.width = "0%";
+      gapProgressText.textContent = "0%";
+      updatePlayButton();
+      updateDisplay();
+    }
+
+    function jumpToAndPlay(idx) {
+      if (items.length === 0) return;
+      currentIndex = Math.max(0, Math.min(items.length - 1, idx));
+      startPlayback();
+    }
+
+    // Playback Buttons
+    el("btn-play-pause").addEventListener("click", togglePlayPause);
+    el("btn-stop").addEventListener("click", () => {
+      currentIndex = 0;
+      stopPlayback();
+      renderTable();
+    });
+    el("btn-prev").addEventListener("click", () => {
+      if (items.length === 0) return;
+      currentIndex = (currentIndex - 1 + items.length) % items.length;
+      if (isPlaying) startPlayback();
+      else { updateDisplay(); renderTable(); }
+    });
+    el("btn-next").addEventListener("click", () => {
+      if (items.length === 0) return;
+      currentIndex = (currentIndex + 1) % items.length;
+      if (isPlaying) startPlayback();
+      else { updateDisplay(); renderTable(); }
+    });
+
+    // Settings listeners
+    speechRateInput.addEventListener("input", () => {
+      speechRateVal.textContent = `${parseFloat(speechRateInput.value).toFixed(2).replace(/\.00$/, ".0")}x`;
+    });
+    gapSecondsInput.addEventListener("change", () => {
+      if (!inGap) {
+        const g = Math.max(0, parseFloat(gapSecondsInput.value) || 0);
+        gapSecondsInput.value = g;
+        countdownDisplay.textContent = `${g.toFixed(1)} sn`;
+      }
+    });
+    searchInput.addEventListener("input", renderTable);
+
+    // Tabs for Import
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.className = "tab-btn px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300";
+        });
+        btn.className = "tab-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300";
+
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        el(`tab-${target}`).classList.remove("hidden");
+      });
+    });
+
+    // Parsing pasted text
+    function parseLines(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      for (const line of lines) {
+        let parts = null;
+        if (line.includes("\t")) parts = line.split("\t");
+        else if (line.includes(";")) parts = line.split(";");
+        else if (line.includes(",")) {
+          const firstComma = line.indexOf(",");
+          parts = [line.slice(0, firstComma), line.slice(firstComma + 1)];
+        } else {
+          parts = [line, ""];
+        }
+        const en = (parts[0] || "").trim();
+        const tr = (parts.slice(1).join(" ") || "").trim();
+        if (en) parsed.push({ en, tr });
+      }
+      return parsed;
+    }
+
+    el("btn-paste-append").addEventListener("click", () => {
+      const parsed = parseLines(el("paste-input").value);
+      if (parsed.length === 0) return showToast("Geçerli satır bulunamadı", "warning");
+      items.push(...parsed);
+      el("paste-input").value = "";
+      updateDisplay();
+      renderTable();
+      showToast(`${parsed.length} ifade eklendi`, "success");
+    });
+
+    el("btn-paste-replace").addEventListener("click", () => {
+      const parsed = parseLines(el("paste-input").value);
+      if (parsed.length === 0) return showToast("Geçerli satır bulunamadı", "warning");
+      stopPlayback();
+      items = parsed;
+      currentIndex = 0;
+      el("paste-input").value = "";
+      updateDisplay();
+      renderTable();
+      showToast(`Liste güncellendi (${parsed.length} ifade)`, "success");
+    });
+
+    // File import (JSON / CSV / TXT)
+    el("file-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const mode = document.querySelector('input[name="import-mode"]:checked').value;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const content = ev.target.result;
+          let imported = [];
+          if (file.name.toLowerCase().endsWith(".json")) {
+            const data = JSON.parse(content);
+            if (Array.isArray(data)) {
+              imported = data.map(d => {
+                if (typeof d === "string") return { en: d, tr: "" };
+                if (Array.isArray(d)) return { en: String(d[0] || "").trim(), tr: String(d[1] || "").trim() };
+                return { en: String(d.en || d.english || d.phrase || "").trim(), tr: String(d.tr || d.turkish || d.meaning || "").trim() };
+              }).filter(x => x.en);
+            }
+          } else {
+            imported = parseLines(content);
+          }
+
+          if (imported.length === 0) return showToast("Dosyadan ifade okunamadı", "warning");
+
+          if (mode === "replace") {
+            stopPlayback();
+            items = imported;
+            currentIndex = 0;
+          } else {
+            items.push(...imported);
+          }
+          updateDisplay();
+          renderTable();
+          showToast(`${imported.length} ifade içe aktarıldı`, "success");
+        } catch (err) {
+          showToast("Dosya okuma hatası: " + err.message, "error");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    // Single add
+    el("btn-single-add").addEventListener("click", () => {
+      const en = el("single-en").value.trim();
+      const tr = el("single-tr").value.trim();
+      if (!en) return showToast("İngilizce ifade gerekli", "warning");
+      items.push({ en, tr });
+      el("single-en").value = "";
+      el("single-tr").value = "";
+      updateDisplay();
+      renderTable();
+      showToast(`"${en}" eklendi`, "success");
+    });
+
+    // Restore default / Clear list
+    el("btn-restore-default").addEventListener("click", () => {
+      stopPlayback();
+      items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      currentIndex = 0;
+      updateDisplay();
+      renderTable();
+      showToast("Varsayılan liste yüklendi", "success");
+    });
+
+    el("btn-clear-list").addEventListener("click", () => {
+      stopPlayback();
+      items = [];
+      currentIndex = 0;
+      updateDisplay();
+      renderTable();
+      showToast("Liste temizlendi", "info");
+    });
+
+    // Download helper
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Export JSON
+    el("btn-export-json").addEventListener("click", () => {
+      downloadFile("phrasal_verbs.json", JSON.stringify(items, null, 2), "application/json;charset=utf-8");
+      showToast("JSON dosyası indirildi", "success");
+    });
+
+    // Export CSV
+    el("btn-export-csv").addEventListener("click", () => {
+      const rows = ["en;tr", ...items.map(i => `${i.en.replace(/;/g, ",")};${i.tr.replace(/;/g, ",")}`)];
+      downloadFile("phrasal_verbs.csv", "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8");
+      showToast("CSV dosyası indirildi", "success");
+    });
+
+    // Export ready-to-run Python edge-tts + ffmpeg MP3 script
+    el("btn-export-py").addEventListener("click", () => {
+      const gapSec = Math.max(0, parseInt(gapSecondsInput.value, 10) || 15);
+      const includeTr = readModeSelect.value === "en-tr" ? "True" : "False";
+      const itemsPy = items.map(i => `    (${JSON.stringify(i.en)}, ${JSON.stringify(i.tr)}),`).join("\n");
+
+      const pyCode = `import asyncio
+import os
+import subprocess
+import tempfile
+import edge_tts
+
+# Kurulum: pip install edge-tts  (ayrıca sistemde ffmpeg kurulu olmalıdır)
+VOICE_EN = "en-US-JennyNeural"
+VOICE_TR = "tr-TR-EmelNeural"
+SILENCE_SEC = ${gapSec}
+INCLUDE_TR = ${includeTr}
+
+ITEMS = [
+${itemsPy}
+]
+
+
+async def tts_to_file(text: str, voice: str, out_path: str) -> None:
+    communicate = edge_tts.Communicate(text, voice)
+    await communicate.save(out_path)
+
+
+async def build_mp3(output_file: str = "phrasal_verbs_${gapSec}s.mp3") -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        silence_path = os.path.join(tmp, "silence.mp3")
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
+                "-t", str(SILENCE_SEC), "-q:a", "9", silence_path,
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+        list_path = os.path.join(tmp, "concat.txt")
+        with open(list_path, "w", encoding="utf-8") as f:
+            for idx, (en, tr) in enumerate(ITEMS):
+                en_mp3 = os.path.join(tmp, f"en_{idx}.mp3")
+                await tts_to_file(en, VOICE_EN, en_mp3)
+                f.write(f"file '{en_mp3}'\\n")
+
+                if INCLUDE_TR and tr:
+                    tr_mp3 = os.path.join(tmp, f"tr_{idx}.mp3")
+                    await tts_to_file(tr, VOICE_TR, tr_mp3)
+                    f.write(f"file '{tr_mp3}'\\n")
+
+                f.write(f"file '{silence_path}'\\n")
+
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-f", "concat", "-safe", "0",
+                "-i", list_path, "-c:a", "libmp3lame", "-b:a", "128k", output_file,
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    print(f"Hazır: {output_file}")
+
+
+if __name__ == "__main__":
+    asyncio.run(build_mp3())
+`;
+      downloadFile("phrasal_verbs_mp3.py", pyCode, "text/x-python;charset=utf-8");
+      showToast("Python MP3 betiği indirildi", "success");
+    });
+
+    // Init
+    updateDisplay();
+    renderTable();
+  </script>
+</body>
+</html>
